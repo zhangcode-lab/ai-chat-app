@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 让示例文件能提交（上面的 .env* 会把它一起忽略）
+!.env.example
+
+# next dev 自动生成的 AI 提示文件，不提交
+/AGENTS.md
+/CLAUDE.md

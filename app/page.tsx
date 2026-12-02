@@ -2,21 +2,33 @@
 
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function Home() {
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, error } = useChat({
     transport: new DefaultChatTransport({
       api: '/api/chat',
     }),
   });
   const [input, setInput] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // 每次消息更新（含流式追加）都把消息区滚到底部
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
+  }, [messages]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-gray-50">
       <h1 className="text-4xl font-bold mb-8 text-black">我的 AI 聊天助手</h1>
 
-      <div className="w-full max-w-md h-96 overflow-y-auto p-4 border rounded-lg bg-white mb-4 flex flex-col gap-3 shadow-sm">
+      <div
+        ref={scrollRef}
+        className="w-full max-w-md h-96 overflow-y-auto p-4 border rounded-lg bg-white mb-4 flex flex-col gap-3 shadow-sm"
+      >
         {messages.length === 0 ? (
           <span className="text-gray-400 text-center mt-10">开始和 AI 对话吧...</span>
         ) : (
@@ -42,6 +54,12 @@ export default function Home() {
         )}
         {status === 'streaming' && <span className="text-gray-400">AI 正在思考...</span>}
       </div>
+
+      {error && (
+        <p className="w-full max-w-md mb-2 text-sm text-red-500">
+          请求失败：{error.message}
+        </p>
+      )}
 
       <form
         onSubmit={(event) => {
